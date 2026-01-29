@@ -17,19 +17,17 @@
     * along with KillTrack. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
----@class KillTrack
-local KT = select(2, ...)
+local _, KT = ...
 
----@class KillTrackBroker
-local KTB = {
+KT.Broker = {
     Text = {
         Short = "KPM: %.2f",
         Long = "Kills Per Minute: %.2f"
     }
 }
 
-KT.Broker = KTB
 local KTT = KT.Tools
+local KTB = KT.Broker
 
 local UPDATE = 1
 local t = 0
@@ -64,10 +62,9 @@ local clickFunctions = {
     }
 }
 
-local obj = ldb:NewDataObject("Broker_KillTrack", data) --[[@as LibDataBroker.DataDisplay]]
+local obj = ldb:NewDataObject("Broker_KillTrack", data)
 
----@param self GameTooltip
-function obj.OnTooltipShow(self)
+function obj:OnTooltipShow()
     self:AddLine(("%s |cff00FF00(%s)|r"):format(KT.Name, KT.Version), 1, 1, 1)
     self:AddLine(" ")
     local _, kpm, kph, length = KT:GetSessionStats()
@@ -113,15 +110,13 @@ function obj:OnClick(button)
 end
 
 function obj:OnEnter()
-    KT:DebugMsg("Broker OnEnter")
-    GameTooltip:SetOwner(self --[[@as Frame]], "ANCHOR_NONE")
+    GameTooltip:SetOwner(self, "ANCHOR_NONE")
     GameTooltip:SetPoint("TOPLEFT", self, "BOTTOMLEFT")
     KTB:UpdateTooltip()
     tooltipVisible = true
 end
 
 function obj:OnLeave()
-    KT:DebugMsg("Broker OnLeave")
     tooltipVisible = false
     GameTooltip:Hide()
 end
@@ -132,14 +127,11 @@ function KTB:UpdateText()
 end
 
 function KTB:UpdateTooltip()
-    KT:DebugMsg("Broker UpdateTooltip")
     GameTooltip:ClearLines()
     obj.OnTooltipShow(GameTooltip)
     GameTooltip:Show()
 end
 
----@param _ Frame
----@param elapsed number
 function KTB:OnUpdate(_, elapsed)
     t = t + elapsed
     if t >= UPDATE then
@@ -163,7 +155,6 @@ function KTB:OnLoad()
     self:UpdateText()
 end
 
----@param enabled boolean
 function KTB:SetMinimap(enabled)
     KT.Global.BROKER.MINIMAP.hide = not enabled
     if enabled then

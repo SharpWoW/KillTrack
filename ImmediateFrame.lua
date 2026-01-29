@@ -17,16 +17,14 @@
     * along with KillTrack. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
----@class KillTrack
-local KT = select(2, ...)
+local _, KT = ...
 
----@class KillTrackImmediateFrame
-local I = {
+KT.Immediate = {
     Active = false,
     Kills = 0
 }
 
-KT.Immediate = I
+local I = KT.Immediate
 
 local frame
 
@@ -71,7 +69,6 @@ local function SetupFrame()
         G.POSITION.Y = y
     end)
 
-    ---@diagnostic disable-next-line: inject-field
     frame.killLabel = frame:CreateFontString(nil, "OVERLAY", nil)
     frame.killLabel:SetFont("Fonts\\FRIZQT__.TTF", 16, nil)
     frame.killLabel:SetWidth(100)
@@ -79,7 +76,6 @@ local function SetupFrame()
     frame.killLabel:SetPoint("LEFT", frame, "LEFT", 2, 0)
     frame.killLabel:SetText("Kills so far:")
 
-    ---@diagnostic disable-next-line: inject-field
     frame.killCount = frame:CreateFontString(nil, "OVERLAY", nil)
     frame.killCount:SetFont("Fonts\\FRIZQT__.TTF", 16, nil)
     frame.killCount:SetWidth(100)
@@ -88,7 +84,6 @@ local function SetupFrame()
     frame.killCount:SetJustifyH("RIGHT")
     frame.killCount:SetText("0")
 
-    ---@diagnostic disable-next-line: inject-field
     frame.closeButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     frame.closeButton:SetWidth(60)
     frame.closeButton:SetHeight(24)
@@ -100,7 +95,7 @@ end
 function I:Show()
     if not frame then SetupFrame() end
     self.Kills = 0
-    frame.killCount:SetText(tostring(self.Kills))
+    frame.killCount:SetText(self.Kills)
     frame:Show()
     self.Active = true
 end
@@ -108,7 +103,7 @@ end
 function I:Hide()
     frame:Hide()
     self.Kills = 0
-    frame.killCount:SetText(tostring(self.Kills))
+    frame.killCount:SetText(self.Kills)
     self.Active = false
 end
 

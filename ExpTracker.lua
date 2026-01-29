@@ -17,14 +17,10 @@
     * along with KillTrack. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
----@class KillTrack
-local KT = select(2, ...)
+local _, KT = ...
 
----@class KillTrackExpTracker
-local ET = {
-    ---@type string[]
+KT.ExpTracker = {
     Strings = {
-        ---@diagnostic disable: undefined-field
         _G.COMBATLOG_XPGAIN_EXHAUSTION1,       -- %s dies, you gain %d experience. (%s exp %s bonus)
         _G.COMBATLOG_XPGAIN_EXHAUSTION1_GROUP, -- %s dies, you gain %d experience. (%s exp %s bonus, +%d group bonus)
         _G.COMBATLOG_XPGAIN_EXHAUSTION1_RAID,  -- %s dies, you gain %d experience. (%s exp %s bonus, -%d raid penalty)
@@ -40,11 +36,10 @@ local ET = {
         _G.COMBATLOG_XPGAIN_FIRSTPERSON,       -- %s dies, you gain %d experience.
         _G.COMBATLOG_XPGAIN_FIRSTPERSON_GROUP, -- %s dies, you gain %d experience. (+%d group bonus)
         _G.COMBATLOG_XPGAIN_FIRSTPERSON_RAID   -- %s dies, you gain %d experience. (-%d raid penalty)
-        ---@diagnostic enable: undefined-field
     }
 }
 
-KT.ExpTracker = ET
+local ET = KT.ExpTracker
 
 local initialized = false
 
@@ -55,7 +50,6 @@ local function Initialize()
     initialized = true
 end
 
----@param message string
 function ET:CheckMessage(message)
     if not initialized then Initialize() end
     local name, exp
