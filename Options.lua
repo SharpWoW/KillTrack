@@ -35,8 +35,12 @@ local panel = Opt.Panel
 panel.name = "KillTrack"
 panel:Hide()
 
-local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-Opt.Category = category
+-- Register with modern Settings API (WoW 10.x+) or fallback to legacy
+local category
+if Settings and Settings.RegisterCanvasLayoutCategory then
+    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    Opt.Category = category
+end
 
 -- Dirty hack to give a name to option checkboxes
 local checkCounter = 0
@@ -82,12 +86,21 @@ local function button(text, tooltip, onclick)
 end
 
 local function HideBlizzOptions()
-    HideUIPanel(InterfaceOptionsFrame)
+    if SettingsPanel then
+        HideUIPanel(SettingsPanel)
+    elseif InterfaceOptionsFrame then
+        HideUIPanel(InterfaceOptionsFrame)
+    end
     HideUIPanel(GameMenuFrame)
 end
 
 function Opt:Open()
-    Settings.OpenToCategory(self.Category.ID)
+    if Settings and Settings.OpenToCategory and self.Category then
+        Settings.OpenToCategory(self.Category.ID)
+    elseif InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(panel)
+        InterfaceOptionsFrame_OpenToCategory(panel)
+    end
 end
 
 ---@param self Frame
@@ -273,4 +286,9 @@ end
 
 panel:SetScript("OnShow", function(self) Opt.Show(self) end)
 
-Settings.RegisterAddOnCategory(category)
+-- Register with modern Settings API (WoW 10.x+) or fallback to legacy
+if Settings and Settings.RegisterAddOnCategory and category then
+    Settings.RegisterAddOnCategory(category)
+else
+    InterfaceOptions_AddCategory(panel)
+end

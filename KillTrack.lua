@@ -49,8 +49,11 @@ local GetServerTime = GetServerTime
 
 local NO_NAME = "<No Name>"
 
+-- Compatibility for GetAddOnMetadata (renamed in WoW 10.x)
+local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+
 KT.Name = NAME
-KT.Version = C_AddOns.GetAddOnMetadata(NAME, "Version")
+KT.Version = GetAddOnMetadata(NAME, "Version")
 KT.Events = {}
 
 ---@class KillTrackImmediatePosition

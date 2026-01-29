@@ -28,7 +28,7 @@ local ML = {}
 KT.MobList = ML
 local KTT = KT.Tools
 
-local Sort = KT.Sort.Desc
+local Sort = nil -- Initialized later in ML:Show() since KT.Sort may not exist yet
 ---@type { Id: integer, Name: string, gKills: integer, cKills: integer }[]
 local Mobs = nil
 local LastFilter = nil
