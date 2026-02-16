@@ -35,7 +35,12 @@ local panel = Opt.Panel
 panel.name = "KillTrack"
 panel:Hide()
 
-local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+local category
+if Settings and Settings.RegisterCanvasLayoutCategory then
+    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+else
+    panel.name = "KillTrack"
+end
 Opt.Category = category
 
 -- Dirty hack to give a name to option checkboxes
@@ -82,12 +87,16 @@ local function button(text, tooltip, onclick)
 end
 
 local function HideBlizzOptions()
-    HideUIPanel(InterfaceOptionsFrame)
+    if InterfaceOptionsFrame then HideUIPanel(InterfaceOptionsFrame) end
     HideUIPanel(GameMenuFrame)
 end
 
 function Opt:Open()
-    Settings.OpenToCategory(self.Category.ID)
+    if Settings and Settings.OpenToCategory then
+        Settings.OpenToCategory(self.Category.ID)
+    elseif InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(panel)
+    end
 end
 
 ---@param self Frame
@@ -273,4 +282,8 @@ end
 
 panel:SetScript("OnShow", function(self) Opt.Show(self) end)
 
-Settings.RegisterAddOnCategory(category)
+if Settings and Settings.RegisterAddOnCategory and category then
+    Settings.RegisterAddOnCategory(category)
+elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(panel)
+end

@@ -39,10 +39,27 @@ local KT = select(2, ...)
 
 _G[NAME] = KT
 
+-- Shim C_AddOns for older clients (Vanilla Classic)
+if not C_AddOns then
+    C_AddOns = {
+        GetAddOnMetadata = GetAddOnMetadata or function() return nil end,
+        IsAddOnLoaded = IsAddOnLoaded or function() return false end,
+    }
+end
+
 -- Upvalue some functions used in CLEU
-local IsGUIDInGroup = IsGUIDInGroup
+local IsGUIDInGroup = IsGUIDInGroup or function(guid)
+    if not guid then return false end
+    for i = 1, 4 do
+        if UnitGUID("party" .. i) == guid then return true end
+    end
+    for i = 1, 40 do
+        if UnitGUID("raid" .. i) == guid then return true end
+    end
+    return false
+end
 local UnitGUID = UnitGUID
-local UnitIsTapDenied = UnitIsTapDenied
+local UnitIsTapDenied = UnitIsTapDenied or function() return false end
 local UnitTokenFromGUID = UnitTokenFromGUID
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local GetServerTime = GetServerTime
