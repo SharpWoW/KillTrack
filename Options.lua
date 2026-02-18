@@ -17,39 +17,23 @@
     * along with KillTrack. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
----@class KillTrack
-local KT = select(2, ...)
-
+local _, KT = ...
 local KTT = KT.Tools
 
----@class KillTrackOptions
-local Opt = {
+KT.Options = {
     Panel = CreateFrame("Frame")
 }
 
-KT.Options = Opt
+local Opt = KT.Options
 
 local panel = Opt.Panel
 
----@diagnostic disable-next-line: inject-field
 panel.name = "KillTrack"
 panel:Hide()
-
-local category
-if Settings and Settings.RegisterCanvasLayoutCategory then
-    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-else
-    panel.name = "KillTrack"
-end
-Opt.Category = category
 
 -- Dirty hack to give a name to option checkboxes
 local checkCounter = 0
 
----@param label string
----@param description string
----@param onclick function
----@return table|CheckButton
 local function checkbox(label, description, onclick)
     local check = CreateFrame(
         "CheckButton",
@@ -61,25 +45,17 @@ local function checkbox(label, description, onclick)
         PlaySound(checked and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
         onclick(self, checked and true or false)
     end)
-    ---@diagnostic disable-next-line: inject-field
     check.label = _G[check:GetName() .. "Text"]
     check.label:SetText(label)
-    ---@diagnostic disable-next-line: inject-field
     check.tooltipText = label
-    ---@diagnostic disable-next-line: inject-field
     check.tooltipRequirement = description
     checkCounter = checkCounter + 1
     return check
 end
 
----@param text string
----@param tooltip string
----@param onclick function
----@return table|Button
 local function button(text, tooltip, onclick)
     local btn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btn:SetText(text)
-    ---@diagnostic disable-next-line: inject-field
     btn.tooltipText = tooltip
     btn:SetScript("OnClick", function(self) onclick(self) end)
     btn:SetHeight(24)
@@ -87,27 +63,23 @@ local function button(text, tooltip, onclick)
 end
 
 local function HideBlizzOptions()
-    if InterfaceOptionsFrame then HideUIPanel(InterfaceOptionsFrame) end
+    HideUIPanel(InterfaceOptionsFrame)
     HideUIPanel(GameMenuFrame)
 end
 
 function Opt:Open()
-    if Settings and Settings.OpenToCategory then
-        Settings.OpenToCategory(self.Category.ID)
-    elseif InterfaceOptionsFrame_OpenToCategory then
-        InterfaceOptionsFrame_OpenToCategory(panel)
-    end
+    InterfaceOptionsFrame_OpenToCategory(panel)
+    InterfaceOptionsFrame_OpenToCategory(panel)
 end
 
----@param self Frame
-function Opt.Show(self)
+function Opt:Show()
     local title = self:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("KillTrack")
 
     local printKills = checkbox("Print kill updates to chat",
         "With this enabled, every kill you make is going to be announced locally in the chatbox",
-        function(_, checked) KT.Global.PRINTKILLS = checked end)
+        function(_, checked) KT.Global.PRINT = checked end)
     printKills:SetPoint("TOPLEFT", title, "BOTTOMLEFT", -2, -16)
 
     local tooltipControl = checkbox("Show mob data in tooltip",
@@ -161,7 +133,7 @@ function Opt.Show(self)
     local showTarget = button("Target", "Show information about the currently selected target",
         function()
             if not UnitExists("target") or UnitIsPlayer("target") then return end
-            local id = KTT.GUIDToID(UnitGUID("target"))
+            local id = KTT:GUIDToID(UnitGUID("target"))
             KT:PrintKills(id)
         end)
     showTarget:SetWidth(150)
@@ -217,7 +189,7 @@ function Opt.Show(self)
     local datetimeFormatPreviewValue = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     datetimeFormatPreviewValue:SetPoint("LEFT", datetimeFormatPreview, "RIGHT", 8, 0)
     datetimeFormatPreviewValue:SetTextColor(1, 1, 1)
-    datetimeFormatPreviewValue:SetText(KTT:FormatDateTime() --[[@as string]])
+    datetimeFormatPreviewValue:SetText(KTT:FormatDateTime())
 
     datetimeFormat:SetScript("OnEditFocusGained", function(box)
         box:SetTextColor(0, 1, 0)
@@ -251,7 +223,7 @@ function Opt.Show(self)
         if type(value) ~= "string" then return end
         local valid, result = pcall(KTT.FormatDateTime, KTT, nil, value)
         if valid then
-            datetimeFormatPreviewValue:SetText(result --[[@as string]])
+            datetimeFormatPreviewValue:SetText(result)
         else
             datetimeFormatPreviewValue:SetText("invalid format")
         end
@@ -264,11 +236,11 @@ function Opt.Show(self)
     datetimeFormatReset:SetPoint("LEFT", datetimeFormat, "RIGHT", 5, 0)
 
     local function init()
-        printKills:SetChecked(KT.Global.PRINTKILLS)
+        printKills:SetChecked(KT.Global.PRINT)
         tooltipControl:SetChecked(KT.Global.TOOLTIP)
         printNew:SetChecked(KT.Global.PRINTNEW)
         countGroup:SetChecked(KT.Global.COUNT_GROUP)
-        threshold:SetText(tostring(KT.Global.ACHIEV_THRESHOLD))
+        threshold:SetText(KT.Global.ACHIEV_THRESHOLD)
         minimap:SetChecked(not KT.Global.BROKER.MINIMAP.hide)
         disableDungeons:SetChecked(KT.Global.DISABLE_DUNGEONS)
         disableRaids:SetChecked(KT.Global.DISABLE_RAIDS)
@@ -282,8 +254,10 @@ end
 
 panel:SetScript("OnShow", function(self) Opt.Show(self) end)
 
-if Settings and Settings.RegisterAddOnCategory and category then
-    Settings.RegisterAddOnCategory(category)
-elseif InterfaceOptions_AddCategory then
+-- Compatibility: Anniversary realm uses new Settings API
+if InterfaceOptions_AddCategory then
     InterfaceOptions_AddCategory(panel)
+elseif Settings and Settings.RegisterCanvasLayoutCategory then
+    local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    Settings.RegisterAddOnCategory(category)
 end
